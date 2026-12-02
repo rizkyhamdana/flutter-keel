@@ -178,6 +178,23 @@ run
 expect "a non-numeric baseline value exits 2" status_is 2
 expect "a non-numeric baseline value is explained" has "not a number"
 
+# --- v1.0 gaps ---------------------------------------------------------------
+new_project
+put lib/data/repositories/order_repository.dart "import 'base_repository.dart';
+import 'abstract_repository.dart';"
+put lib/domain/use_cases/sync.dart "import '../../features/sync/data/sync_remote_service.dart';"
+put lib/domain/models/invoice.dart "import 'invoice_response.dart';"
+put lib/ui/x/widgets/x_screen.dart "import 'api_client.dart';"
+put lib/ui/y/widgets/y_screen.gen.dart "import 'package:dio/dio.dart';"
+put lib/l10n/app_localizations_en.dart "import 'package:dio/dio.dart';"
+put lib/ui/z/widgets/z=odd_screen.dart "import 'package:dio/dio.dart';"
+run --update
+expect "FA05 ignores shared base and abstract repository imports" count_is FA05 0
+expect "FA03 counts domain imports of services and API responses by file name" count_is FA03 2
+expect "FA01 counts a bare relative api_client.dart import" grep -qx 'FA01:lib/ui/x/widgets/x_screen.dart' "$proj/.arch-baseline"
+expect "generated .gen.dart and app_localizations files are skipped" sh -c "! grep -qE 'FA01:lib/(ui/y|l10n)/' '$proj/.arch-baseline'"
+expect "a file name containing = is read as a file" grep -qx 'FA01:lib/ui/z/widgets/z=odd_screen.dart' "$proj/.arch-baseline"
+
 # --- ratchet ----------------------------------------------------------------
 new_project
 put lib/feature/a/a_page.dart "import '../../data/repository/a_repository.dart';"
@@ -210,6 +227,8 @@ put lib/feature/a/a_page.dart "class A {}"
 put lib/feature/b/b_page.dart "import '../../data/repository/b_repository.dart';"
 run
 expect "swapping one violation for another keeps the count and passes" status_is 0
+expect "a swap names the newly breaking file" has "new: lib/feature/b/b_page.dart"
+expect "a swap prints a warning" has "warning:"
 
 # baseline from an older version without a rule
 new_project

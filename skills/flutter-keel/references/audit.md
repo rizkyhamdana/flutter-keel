@@ -28,7 +28,7 @@ An audit measures the architecture of an existing app and records the result so 
    - FA02: state classes that reach a global navigator, `Get.` helpers, or a stored context.
    Files that are real violations but missing from the list mean a pattern is too narrow: widen it and repeat step 4.
 7. **Check the audit-only rules by reading.**
-   - FA07: in UI files, look for imports of API model files (`*_response.dart`, `*_dto.dart`, `*_api_model.dart`, or the project's API model folder). Report it as "about N files" and say whether the app has domain models at all.
+   - FA07: in UI files, look for imports of API or database model files (`*_response.dart`, `*_dto.dart`, `*_api_model.dart`, the project's model folder, or database row classes). Report it as "about N files" and say whether the app has domain models at all.
    - FA08: list the repositories and check which have an `abstract class` or `abstract interface class` that callers depend on. Report it as "N of M repositories".
 8. **Write `ARCHITECTURE.md`** from the template: stack, structure, decisions, intentional exceptions, and one Known debt line per non-zero rule with how to handle it when touching a file.
    - Decisions for new code: when the project uses more than one state library, record the dominant one as the default for new code and mark it "to be confirmed by the team" in the report. A second library used by one or two classes is an intentional exception, not a split.
@@ -50,7 +50,7 @@ Detected: <state library> · <layout> · <DI mechanism and composition root>
 | FA04 Constructed outside DI | 17 | – | … |
 | FA05 Repository imports repository | 2 | – | … |
 | FA06 File over 800 lines | 3 | – | … |
-| FA07 API model in widgets | about 30 files | | … |
+| FA07 Data model in widgets | about 30 files | | … |
 | FA08 Repository without interface | 9 of 12 | | … |
 
 ### Fix order

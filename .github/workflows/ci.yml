@@ -15,7 +15,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # macOS runs the script under the system bash 3.2 on purpose.
       - name: arch-check tests
         run: /bin/bash tests/arch-check.test.sh

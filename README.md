@@ -39,16 +39,18 @@ Based on the [official Flutter architecture recommendations](https://docs.flutte
 | FA04 | Repositories and services are created in the DI setup, not where they are used | script |
 | FA05 | Repositories do not import each other | script |
 | FA06 | Repository and state files stay under 800 lines | script |
-| FA07 | API models stay in the data layer | audit |
+| FA07 | API and database models stay in the data layer | audit |
 | FA08 | Repositories have an interface | audit |
 
 ## Install
 
-With [skills.sh](https://skills.sh), for any agent that supports Agent Skills:
+With [skills.sh](https://skills.sh), for any agent that supports Agent Skills. Run it in your Flutter project:
 
 ```bash
 npx skills add rizkyhamdana/flutter-keel
 ```
+
+It installs the skill into `.agents/skills/flutter-keel/`, which Codex, Cursor, Gemini CLI and other Agent Skills clients read, and links it into `.claude/skills/` for Claude Code. Pick agents explicitly with `-a`, for example `-a claude-code -a cursor`. Add `-g` to install for your user instead of one project.
 
 Claude Code, as a plugin:
 
@@ -57,9 +59,9 @@ Claude Code, as a plugin:
 /plugin install flutter-keel@flutter-keel
 ```
 
-Codex and Cursor: this repo ships `.codex-plugin/` and `.cursor-plugin/` manifests, so you can add it from the repo URL in each tool's plugin settings.
+Codex and Cursor plugin marketplaces: the repo also ships `.codex-plugin/`, `.agents/plugins/` and `.cursor-plugin/` manifests for adding it from the repo URL. The `npx skills add` route above is the one the maintainer tests; the marketplace manifests follow the same layout as other published skills but have not been tested in those tools yet. Reports are welcome.
 
-Manual: copy `skills/flutter-keel/` into your agent's skills folder, for example `.claude/skills/` or `.agents/skills/` in your project.
+Manual: copy `skills/flutter-keel/` into your agent's skills folder, for example `.agents/skills/` or `.claude/skills/` in your project, and keep `references/templates/arch-check.sh` executable.
 
 ## Use
 
@@ -90,7 +92,13 @@ FA04  17  ok  Repository or service constructed outside the DI setup
 arch-check: FAILED. New architecture violations above. See ARCHITECTURE.md for how to fix them.
 ```
 
-Raising a number in `.arch-baseline` is only possible by editing the file by hand, so it shows up in code review.
+`--update` never raises a number. Raising one means editing `.arch-baseline` by hand or deleting and re-creating it, and either shows up in the diff for review. When a change fixes one file and breaks another, the count stays the same and the check passes, but the newly breaking file is listed with a warning so a reviewer still sees it.
+
+Keep the baseline's line endings stable across Windows and macOS checkouts with a `.gitattributes` line:
+
+```
+.arch-baseline text eol=lf
+```
 
 GitHub Actions:
 
@@ -115,6 +123,17 @@ The Flutter team publishes [`flutter-apply-architecture-best-practices`](https:/
 - State management: BLoC/Cubit, Riverpod, Provider/ChangeNotifier.
 - GetX: existing GetX code is followed, never recommended for new code.
 - Layouts: the official hybrid layout and feature-first, including mixed projects.
+
+## Stability
+
+From 1.0.0, these are the public contract and follow [semantic versioning](https://semver.org/). Changing any of them is a major release:
+
+- Rule IDs FA01–FA08 and what each one means.
+- The `.arch-baseline` format: `ID=count` lines and `ID:path` lines.
+- The `arch-check.sh` command line: no argument, `--update`, and exit codes `0`, `1`, `2`.
+- The section headings of `ARCHITECTURE.md`.
+
+New rules get new IDs in a minor release, and pattern fixes ship in minor or patch releases. Each project keeps its own copy of `scripts/arch-check.sh`, so updating the skill never changes a project's check by itself. When you copy a newer template into a project, a pattern that now finds more files shows as a rise: review those files, then run `--update` once.
 
 ## Contributing
 

@@ -52,7 +52,7 @@ Default and conditional guidance (FA06 file size, FA07 API models, use cases, Re
    - [ ] No Flutter UI, HTTP, service, or API model import in domain code
    - [ ] No `XRepository()` or `XService()` outside the DI setup
    - [ ] No repository importing another repository
-   - [ ] No API model passed to a widget
+   - [ ] No API or database model passed to a widget
 4. If a file you touched already broke a rule before your change, that is existing debt. Do not add to it. Fix it only when the fix is small and inside the task's scope; otherwise leave it and mention it in one line.
 5. If the user explicitly asks for something that breaks a rule, do it, say which rule it breaks, and offer to record it under Intentional exceptions in `ARCHITECTURE.md`.
 6. Run `flutter analyze` on the files you touched. If it cannot run (for example dependencies cannot be fetched), say so in the report and that the code is not type-checked.
@@ -79,7 +79,7 @@ For a new app:
 2. Confirm the state management library and the DI mechanism. Add only those packages. Record other recommendations (go_router, equatable or freezed) under Decisions in `ARCHITECTURE.md`, to be added when first needed.
 3. Create the folder skeleton from the tree in `references/structure.md`, with a `.gitkeep` in each empty folder, an empty DI setup file, and `main.dart` calling it.
 4. Write `ARCHITECTURE.md` from `references/templates/ARCHITECTURE.md`. Write "None." under Intentional exceptions and Known debt.
-5. Copy `references/templates/arch-check.sh` to `scripts/arch-check.sh` and run `scripts/arch-check.sh --update` to start a zero baseline.
+5. Copy `references/templates/arch-check.sh` to `scripts/arch-check.sh`, run `chmod +x scripts/arch-check.sh`, then run `scripts/arch-check.sh --update` to start a zero baseline.
 6. Stop at the skeleton. Build a sample feature only if the user asks. For detailed greenfield feature work, the official `flutter-apply-architecture-best-practices` skill covers it if installed; otherwise continue in guardrail mode.
 7. In the report, list every decision you made by default so the user can review it.
 

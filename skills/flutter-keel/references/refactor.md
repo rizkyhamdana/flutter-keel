@@ -96,9 +96,9 @@ Stop and ask the user when a step would change behavior, change a public API use
 
 **Stop when:** methods share private mutable state that does not split cleanly. Ask before restructuring that state.
 
-## FA07 Map API models at the repository
+## FA07 Map data models at the repository
 
-**Preconditions:** a widget or state class uses an API model.
+**Preconditions:** a widget or state class uses an API model or a database model.
 
 **Steps:**
 1. Add a domain model with only the fields the UI needs.

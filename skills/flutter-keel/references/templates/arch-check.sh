@@ -18,12 +18,12 @@ set -u
 #   lines         a file breaks the rule when it has more than ARGUMENT lines
 #   cross-import  a file breaks the rule when it imports another file named
 #                 *ARGUMENT.dart or *ARGUMENT_<suffix>.dart (_impl, _remote, _local...)
-#                 that is not its own interface
+#                 that is not its own interface or a shared base_/abstract_ class
 rules() {
   rule FA01 match \
     '(^|/)(ui|presentation|pages?|screens?|views?|widgets?)/|_(page|screen|view|sheet|dialog|widget)\.dart$' \
     '(^|/)(view_?models?|blocs?|cubits?|notifiers?|providers?|controllers?)/|(^|/|_)(bloc|cubit|notifier|view_?model|provider|controller)\.dart$' \
-    '^[[:space:]]*import[[:space:]].*(/repositor(y|ies)/|/data_?sources?/|/databases?/|_repository(_impl)?\.dart|_data_?source\.dart|_(dao|db)\.dart|(^|[/_])api_(client|service)\.dart|package:dio/|package:http/)' \
+    '^[[:space:]]*import[[:space:]].*(/repositor(y|ies)/|/data_?sources?/|/databases?/|_repository(_impl)?\.dart|_data_?source\.dart|_(dao|db)\.dart|(^|[^A-Za-z0-9])api_(client|service)\.dart|package:dio/|package:http/)' \
     'UI imports a repository, data source, local database, API client, or HTTP client'
   rule FA02 match \
     '(^|/|_)(bloc|cubit|notifier|view_?model|controller)\.dart$' \
@@ -33,7 +33,7 @@ rules() {
   rule FA03 match \
     '(^|/)domain/' \
     '' \
-    '^[[:space:]]*import[[:space:]].*(package:flutter/(material|widgets|cupertino|services|painting|rendering)\.dart|package:dio/|package:http/|/data/(services?|models?|data_?sources?|api)/)' \
+    '^[[:space:]]*import[[:space:]].*(package:flutter/(material|widgets|cupertino|services|painting|rendering)\.dart|package:dio/|package:http/|/data/(services?|models?|data_?sources?|api)/|(_service|_data_?source|_dto|_api_model|_response)\.dart)' \
     'Domain imports Flutter UI, an HTTP client, or data-layer services or API models'
   rule FA04 match \
     '.' \
@@ -52,7 +52,7 @@ rules() {
     'Repository or state file longer than 800 lines'
 }
 
-GENERATED_RE='\.(g|freezed|mocks|gr|config)\.dart$'
+GENERATED_RE='\.(g|freezed|mocks|gr|config|gen|pb|pbenum|pbjson|pbserver|pbgrpc|chopper)\.dart$|(^|/)app_localizations[^/]*\.dart$'
 BASELINE=.arch-baseline
 
 cd "$(dirname "$0")/.." || exit 2
@@ -125,7 +125,7 @@ violators() {
       while IFS= read -r f; do
         own=$(basename "$f" .dart | sed -E "s/($4)_[a-z0-9]+$/\\1/")
         sed -nE "s#^[[:space:]]*import[[:space:]]+['\"]([^'\"]*/)?([A-Za-z0-9_]*$4)(_[a-z0-9]+)?\\.dart['\"].*#\\2#p" "$tmp/src/$f" \
-          | grep -vxF "$own" | grep -q . && printf '%s\n' "$f"
+          | grep -vxF "$own" | grep -Ev '^(base|abstract)_' | grep -q . && printf '%s\n' "$f"
       done < "$tmp/candidates" ;;
   esac
   return 0
@@ -158,16 +158,27 @@ rule() {
 
   if [ -z "$was" ]; then
     printf '%s  %s  new rule, not in baseline  %s\n' "$id" "$now" "$desc"
-  elif [ "$now" -gt "$was" ]; then
+    return
+  fi
+
+  # Files that break the rule now but are not in the baseline. When the count
+  # did not rise, these are swaps (one file fixed, another broken) or renames:
+  # named so a reviewer sees them, but not a failure.
+  baseline_files "$id" | LC_ALL=C sort > "$tmp/$id.was"
+  LC_ALL=C comm -13 "$tmp/$id.was" "$tmp/$id.now" > "$tmp/$id.new"
+
+  if [ "$now" -gt "$was" ]; then
     went_up=1
     printf '%s  %s -> %s  UP +%s  %s\n' "$id" "$was" "$now" "$((now - was))" "$desc"
-    baseline_files "$id" | LC_ALL=C sort > "$tmp/$id.was"
-    LC_ALL=C comm -13 "$tmp/$id.was" "$tmp/$id.now" | sed 's/^/    new: /'
   elif [ "$now" -lt "$was" ]; then
     went_down=1
     printf '%s  %s -> %s  down %s  %s\n' "$id" "$was" "$now" "$((was - now))" "$desc"
   else
     printf '%s  %s  ok  %s\n' "$id" "$now" "$desc"
+  fi
+  sed 's/^/    new: /' "$tmp/$id.new"
+  if [ "$now" -le "$was" ] && [ -s "$tmp/$id.new" ]; then
+    echo "    warning: these files newly break $id while others were fixed or renamed; the count did not rise, so this passes."
   fi
 }
 

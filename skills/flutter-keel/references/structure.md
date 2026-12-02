@@ -54,7 +54,7 @@ Rule for shared data: a repository used by two or more features moves to `lib/co
 | Widget used by several features | `lib/ui/core/ui/` | `lib/core/widgets/` |
 | State class | `lib/ui/<feature>/view_models/` | `lib/features/<feature>/presentation/<bloc or state folder>/` |
 | Repository interface | `lib/data/repositories/<name>_repository.dart` | `lib/features/<feature>/domain/` |
-| Repository implementation | `lib/data/repositories/<name>_repository_remote.dart` | `lib/features/<feature>/data/` |
+| Repository implementation | `lib/data/repositories/<name>_repository_<impl, remote, or local>.dart` | `lib/features/<feature>/data/` |
 | Service | `lib/data/services/` | `lib/features/<feature>/data/` |
 | API model | `lib/data/model/` | `lib/features/<feature>/data/models/` |
 | Domain model | `lib/domain/models/` | `lib/features/<feature>/domain/` |

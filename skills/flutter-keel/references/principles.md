@@ -182,11 +182,11 @@ class InvoiceRepository { /* invoices */ }
 
 **Source:** [Repositories](https://docs.flutter.dev/app-architecture/guide).
 
-## FA07 API models stay in the data layer
+## FA07 Data models stay in the data layer
 
 **Tier:** Conditional. The recommendations page says to use separate API and domain models in large apps.
 
-**Why:** when a widget renders an API response type, a backend field rename breaks the UI. The repository maps API models to domain models so the rest of the app only sees the shape it needs.
+**Why:** when a widget renders an API response type or a database row class, a backend field rename or a schema change breaks the UI. The repository maps these data models to domain models so the rest of the app only sees the shape it needs. The rule covers both API models and local database models, even when a project keeps them in one folder.
 
 **Not this / This**
 
@@ -234,6 +234,7 @@ class RemoteUserRepository implements UserRepository { /* ... */ }
 - **Result type** (Default): services and repositories return a `Result` instead of throwing into the UI. Follow the project's existing error pattern if it has one. [Result pattern](https://docs.flutter.dev/app-architecture/design-patterns/result)
 - **Use cases** (Conditional): add one only when logic merges several repositories, is very complex, or is reused by several view models. Otherwise the view model calls repositories directly. [Guide](https://docs.flutter.dev/app-architecture/guide)
 - **Commands** (Default): expose user actions as commands that carry running, error, and completed state. Blocs and Riverpod notifiers already cover this; do not add a command class on top. [Recommendations](https://docs.flutter.dev/app-architecture/recommendations)
+- **Error text** (Default): state classes carry an error *type* (an enum or sealed class), not a user-facing sentence. The widget turns the type into localized text. If the project already stores messages in state, follow it, and keep new messages out of repositories.
 - **go_router** (Default) for new apps. Never migrate an existing router as part of an architecture fix. [Recommendations](https://docs.flutter.dev/app-architecture/recommendations)
 
 ## When the project disagrees
