@@ -1,0 +1,13 @@
+{
+  "name": "flutter-keel",
+  "description": "The flutter-keel skill: keeps existing Flutter apps on the official architecture.",
+  "owner": { "name": "rizkyhamdana" },
+  "plugins": [
+    {
+      "name": "flutter-keel",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Keeps an existing Flutter app on the official Flutter architecture without a rewrite: guardrail on every edit, repeatable audit, and a ratchet so architecture debt only goes down."
+    }
+  ]
+}

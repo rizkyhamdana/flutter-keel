@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # macOS runs the script under the system bash 3.2 on purpose.
+      - name: arch-check tests
+        run: /bin/bash tests/arch-check.test.sh
+      - name: Repo lint
+        run: /bin/bash tests/lint.sh

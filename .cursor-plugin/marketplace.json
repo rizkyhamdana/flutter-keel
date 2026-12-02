@@ -1,0 +1,12 @@
+{
+  "name": "flutter-keel",
+  "owner": { "name": "rizkyhamdana" },
+  "metadata": { "description": "The flutter-keel plugin for Cursor." },
+  "plugins": [
+    {
+      "name": "flutter-keel",
+      "source": ".",
+      "description": "Keeps an existing Flutter app on the official Flutter architecture without a rewrite: guardrail on every edit, repeatable audit, and a ratchet so architecture debt only goes down."
+    }
+  ]
+}

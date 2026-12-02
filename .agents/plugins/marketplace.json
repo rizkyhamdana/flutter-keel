@@ -1,0 +1,12 @@
+{
+  "name": "flutter-keel",
+  "interface": { "displayName": "flutter-keel" },
+  "plugins": [
+    {
+      "name": "flutter-keel",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE" },
+      "category": "Productivity"
+    }
+  ]
+}

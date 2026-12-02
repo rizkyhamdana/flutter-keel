@@ -1,0 +1,18 @@
+{
+  "name": "flutter-keel",
+  "version": "0.1.0",
+  "description": "Keeps an existing Flutter app on the official Flutter architecture without a rewrite: guardrail on every edit, repeatable audit, and a ratchet so architecture debt only goes down.",
+  "author": { "name": "rizkyhamdana" },
+  "homepage": "https://github.com/rizkyhamdana/flutter-keel",
+  "repository": "https://github.com/rizkyhamdana/flutter-keel",
+  "license": "MIT",
+  "keywords": ["flutter", "architecture", "bloc", "riverpod", "provider", "agent-skills", "technical-debt"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "flutter-keel",
+    "shortDescription": "Keeps existing Flutter apps on the official architecture.",
+    "longDescription": "Reads the project's ARCHITECTURE.md, follows the existing pattern, blocks new architecture violations on every edit, audits on request, and keeps a ratchet baseline so the debt count only goes down. Supports BLoC/Cubit, Riverpod, and Provider.",
+    "developerName": "rizkyhamdana",
+    "category": "Productivity"
+  }
+}
