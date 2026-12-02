@@ -10,6 +10,7 @@ First stable release. The rule IDs, the `.arch-baseline` format, the `arch-check
 - `arch-check.sh` names files that newly break a rule even when the count did not rise (a fix in one file and a new violation in another), with a warning. The check still passes.
 - Guidance for error text and localization: state carries an error type, the UI builds the message.
 - README: Stability section, tested install details for `npx skills add`, `.gitattributes` advice for the baseline.
+- Brand kit in `brand/`: logo, glyphs, lockups, banner, social preview, favicon, colour tokens, and a usage guide, all generated from `brand/source/build.py`.
 
 ### Changed
 - FA07 covers database models as well as API models.
@@ -26,7 +27,7 @@ First stable release. The rule IDs, the `.arch-baseline` format, the `arch-check
 
 ### Added
 - `flutter-keel` skill: contract reading, light detection, guardrail, audit, refactor, and scaffold modes.
-- Rules FA01–FA08 mapped to the official Flutter architecture guidance.
+- Rules FA01 to FA08 mapped to the official Flutter architecture guidance.
 - References for BLoC/Cubit, Riverpod, Provider, and legacy patterns.
 - `arch-check.sh` ratchet template and `ARCHITECTURE.md` template.
 - Plugin manifests for Claude Code, Codex, and Cursor.

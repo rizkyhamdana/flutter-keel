@@ -1,35 +1,95 @@
-# flutter-keel
+<p align="center">
+  <img src="./brand/banner.svg" alt="flutter-keel: keeps your Flutter app's architecture steady" width="100%">
+</p>
 
-> flutter-keel keeps your Flutter app's architecture steady. An AI agent skill that holds existing apps to the official Flutter architecture, so the debt only goes down and never up, without a rewrite.
+<p align="center">
+  <a href="https://github.com/rizkyhamdana/flutter-keel/actions/workflows/ci.yml"><img src="https://github.com/rizkyhamdana/flutter-keel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rizkyhamdana/flutter-keel/releases"><img src="https://img.shields.io/github/v/release/rizkyhamdana/flutter-keel?label=version&color=1E4FD8" alt="Version"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-0B1A30" alt="License: MIT"></a>
+</p>
 
-A keel is the beam along the bottom of a ship that keeps it upright and on course in rough water. Deadlines, team changes, and AI-written code are the rough water. flutter-keel is the part that keeps the app's architecture from drifting.
+**flutter-keel** is an AI agent skill for Flutter apps that are already in production. It keeps every change on the [official Flutter architecture](https://docs.flutter.dev/app-architecture), records the debt you already have, and fails the build if that debt grows. You never have to rewrite the app first.
 
-## Why
+A keel sits under a boat, out of sight, and keeps it upright in rough water. For an app, the rough water is deadlines, team changes, and AI-written code.
 
-AI coding agents write code that works and quietly erodes structure: a screen that calls a repository directly, a cubit that navigates, a repository built with `new` in the middle of a widget. Most architecture skills assume a clean new app. Production apps are not clean, and nobody rewrites them.
+- **It follows your project.** The agent reads your `ARCHITECTURE.md`, or detects your stack and layout, and puts new code where your team would.
+- **It stops new violations.** Each change the agent makes is checked against the rules before it says the task is done.
+- **It shows the debt going down.** An audit counts today's violations, and a small bash script fails CI when a count rises.
 
-flutter-keel is for the app you already ship:
+Installs for Claude Code, Codex, Cursor, Gemini CLI, and other agents that read [Agent Skills](https://skills.sh). Supports BLoC/Cubit, Riverpod, and Provider.
 
-- **It follows your pattern.** It reads your `ARCHITECTURE.md`, or detects your stack and layout, and puts new code where your team would.
-- **It blocks new violations.** Every change the agent makes is checked against the rules before the agent calls it done.
-- **It measures debt going down.** An audit records how many violations exist today. A small script fails the build if that number ever goes up.
+## Quick start
+
+In your Flutter project:
+
+```bash
+npx skills add rizkyhamdana/flutter-keel
+```
+
+Then ask your agent:
+
+```text
+Audit the architecture of this app.
+```
+
+The agent writes three files to your project: `ARCHITECTURE.md` (your stack, decisions, and known debt), `.arch-baseline` (the counts), and `scripts/arch-check.sh` (the check). From then on, the skill runs by itself whenever the agent edits screens, blocs, repositories, or services.
+
+## What changes
+
+Ask an agent without the skill to "show the user's orders on the profile screen", and it can write this:
+
+```dart
+class ProfileScreen extends StatefulWidget { /* ... */ }
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  final _orders = OrderRepository(); // FA04: built inside the widget
+  List<Order> _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _orders.fetchForUser().then((o) => setState(() => _items = o)); // FA01: UI calls the data layer
+  }
+}
+```
+
+With flutter-keel, the same request follows the project's pattern, here a Cubit with an injected repository:
+
+```dart
+class ProfileCubit extends Cubit<ProfileState> {
+  ProfileCubit({required OrderRepository orders}) : _orders = orders, super(const ProfileState());
+  final OrderRepository _orders;
+
+  Future<void> load() async {
+    emit(state.copyWith(status: Status.loading));
+    final items = await _orders.fetchForUser();
+    emit(state.copyWith(status: Status.ready, items: items));
+  }
+}
+```
+
+The agent then ends with a short report: what changed, which rules it checked on the files it touched, any old debt it saw but left alone, and the result of `scripts/arch-check.sh`.
 
 ## How it works
 
-```
+```text
 audit ──► ARCHITECTURE.md + .arch-baseline ──► guardrail on every edit
   ▲                                                     │
   └──────── re-audit ◄──── scripts/arch-check.sh in CI ◄┘
 ```
 
-1. **Audit** (on request): the agent measures the app and writes `ARCHITECTURE.md` (your decisions and known debt), `.arch-baseline` (the counts), and `scripts/arch-check.sh` (the check).
-2. **Guardrail** (every edit): new code follows the rules. Old violations in a file the agent touches are left alone or fixed if small, never added to.
-3. **Ratchet** (every commit or CI run): `scripts/arch-check.sh` fails when any count rises above the baseline. Counts can only go down.
-4. **Refactor** (on request): the agent pays down one rule at a time with small, verified steps.
+| Mode | When | What the agent does |
+|---|---|---|
+| Guardrail | Every edit, automatically | Places files where the project expects them, follows the rules, checks the files it touched |
+| Audit | "Audit the architecture" | Counts violations, confirms them by reading samples, writes the three files, ranks what to fix first |
+| Refactor | "Fix the FA01 findings in the cart feature" | One small, verified step at a time, then locks in the lower count |
+| Scaffold | New or empty app | Sets up the official layout, `ARCHITECTURE.md`, and a zero baseline |
+
+Projects that already break the rules are the normal case. Existing violations are recorded as known debt. The agent does not add to them, and fixes them only when the fix is small and inside the task.
 
 ## Rules
 
-Based on the [official Flutter architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). Details and examples: [principles.md](./skills/flutter-keel/references/principles.md).
+Each rule comes from the [Flutter team's recommendations](https://docs.flutter.dev/app-architecture/recommendations). Reasons and examples are in [principles.md](./skills/flutter-keel/references/principles.md).
 
 | ID | Rule | Checked by |
 |---|---|---|
@@ -42,38 +102,9 @@ Based on the [official Flutter architecture recommendations](https://docs.flutte
 | FA07 | API and database models stay in the data layer | audit |
 | FA08 | Repositories have an interface | audit |
 
-## Install
-
-With [skills.sh](https://skills.sh), for any agent that supports Agent Skills. Run it in your Flutter project:
-
-```bash
-npx skills add rizkyhamdana/flutter-keel
-```
-
-It installs the skill into `.agents/skills/flutter-keel/`, which Codex, Cursor, Gemini CLI and other Agent Skills clients read, and links it into `.claude/skills/` for Claude Code. Pick agents explicitly with `-a`, for example `-a claude-code -a cursor`. Add `-g` to install for your user instead of one project.
-
-Claude Code, as a plugin:
-
-```
-/plugin marketplace add rizkyhamdana/flutter-keel
-/plugin install flutter-keel@flutter-keel
-```
-
-Codex and Cursor plugin marketplaces: the repo also ships `.codex-plugin/`, `.agents/plugins/` and `.cursor-plugin/` manifests for adding it from the repo URL. The `npx skills add` route above is the one the maintainer tests; the marketplace manifests follow the same layout as other published skills but have not been tested in those tools yet. Reports are welcome.
-
-Manual: copy `skills/flutter-keel/` into your agent's skills folder, for example `.agents/skills/` or `.claude/skills/` in your project, and keep `references/templates/arch-check.sh` executable.
-
-## Use
-
-The skill activates on its own when the agent works in a Flutter project. Some prompts:
-
-- "Audit the architecture of this app." Runs the audit and writes the three files.
-- "Add a profile screen." Guardrail mode runs automatically; the agent reports what it checked.
-- "Fix the FA01 findings in the cart feature." Refactor mode, one safe step at a time.
-
 ## The ratchet script
 
-`scripts/arch-check.sh` is plain bash (macOS bash 3.2 and Linux), with no dependencies. It works without any AI agent.
+`scripts/arch-check.sh` is plain bash, tested on macOS bash 3.2 and Linux, with no dependencies. It works without any AI agent, so the whole team is covered.
 
 ```bash
 scripts/arch-check.sh            # compare with .arch-baseline
@@ -82,9 +113,9 @@ scripts/arch-check.sh --update   # record lower counts (refused if any count wen
 
 Exit codes: `0` passed, `1` a count went up, `2` setup or usage error.
 
-Sample output when a change adds a violation:
+Example output when a change adds a violation:
 
-```
+```text
 FA01  42 -> 43  UP +1  UI imports a repository, data source, local database, API client, or HTTP client
     new: lib/feature/cart/cart_page.dart
 FA02  0  ok  State class uses BuildContext, navigation, or dialogs
@@ -92,43 +123,60 @@ FA04  17  ok  Repository or service constructed outside the DI setup
 arch-check: FAILED. New architecture violations above. See ARCHITECTURE.md for how to fix them.
 ```
 
-`--update` never raises a number. Raising one means editing `.arch-baseline` by hand or deleting and re-creating it, and either shows up in the diff for review. When a change fixes one file and breaks another, the count stays the same and the check passes, but the newly breaking file is listed with a warning so a reviewer still sees it.
+`--update` never raises a number. Raising one means editing `.arch-baseline` by hand or deleting and re-creating it, and either shows up in the diff. When a change fixes one file and breaks another, the count stays the same and the check passes, but the newly breaking file is listed with a warning so a reviewer still sees it.
 
-Keep the baseline's line endings stable across Windows and macOS checkouts with a `.gitattributes` line:
-
-```
-.arch-baseline text eol=lf
-```
-
-GitHub Actions:
+Run it in CI:
 
 ```yaml
 - name: Architecture ratchet
   run: scripts/arch-check.sh
 ```
 
-Pre-commit hook (`.git/hooks/pre-commit`):
+Or as a pre-commit hook (`.git/hooks/pre-commit`):
 
 ```bash
 #!/bin/sh
 scripts/arch-check.sh || exit 1
 ```
 
-## How it relates to the official Flutter skill
+Keep the baseline's line endings stable across Windows and macOS with a `.gitattributes` line: `.arch-baseline text eol=lf`.
 
-The Flutter team publishes [`flutter-apply-architecture-best-practices`](https://github.com/flutter/agent-plugins), which shows how to structure a new app and build a feature the recommended way. flutter-keel covers what comes after: keeping an existing app on that architecture, measuring how far it is from it, and closing the gap without a rewrite. They work well installed together.
+## Install
+
+**skills.sh** (any Agent Skills client):
+
+```bash
+npx skills add rizkyhamdana/flutter-keel
+```
+
+This installs the skill into `.agents/skills/flutter-keel/`, which Codex, Cursor, Gemini CLI and other clients read, and links it into `.claude/skills/` for Claude Code. Choose agents with `-a` (for example `-a claude-code -a cursor`), or add `-g` to install for your user instead of one project.
+
+**Claude Code plugin:**
+
+```text
+/plugin marketplace add rizkyhamdana/flutter-keel
+/plugin install flutter-keel@flutter-keel
+```
+
+**Codex and Cursor plugin marketplaces:** the repo also ships `.codex-plugin/`, `.agents/plugins/`, and `.cursor-plugin/` manifests. The `npx skills add` route is the one the maintainer tests; the marketplace manifests have not been tested in those tools yet, and reports are welcome.
+
+**Manual:** copy `skills/flutter-keel/` into your agent's skills folder (for example `.agents/skills/` or `.claude/skills/`) and keep `references/templates/arch-check.sh` executable.
+
+## With the official Flutter skill
+
+The Flutter team publishes [`flutter-apply-architecture-best-practices`](https://github.com/flutter/agent-plugins), which shows how to structure a new app and build a feature the recommended way. flutter-keel covers what comes after: keeping an existing app on that architecture, measuring how far it is from it, and closing the gap without a rewrite. Install both.
 
 ## Supported
 
 - State management: BLoC/Cubit, Riverpod, Provider/ChangeNotifier.
 - GetX: existing GetX code is followed, never recommended for new code.
-- Layouts: the official hybrid layout and feature-first, including mixed projects.
+- Layouts: the official hybrid layout and feature-first, including projects that mix both.
 
 ## Stability
 
 From 1.0.0, these are the public contract and follow [semantic versioning](https://semver.org/). Changing any of them is a major release:
 
-- Rule IDs FA01–FA08 and what each one means.
+- Rule IDs FA01 to FA08 and what each one means.
 - The `.arch-baseline` format: `ID=count` lines and `ID:path` lines.
 - The `arch-check.sh` command line: no argument, `--update`, and exit codes `0`, `1`, `2`.
 - The section headings of `ARCHITECTURE.md`.
@@ -137,7 +185,7 @@ New rules get new IDs in a minor release, and pattern fixes ship in minor or pat
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Logo files, colours, and usage rules are in [brand/](./brand/README.md).
 
 ## License
 
