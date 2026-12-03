@@ -14,6 +14,21 @@ Detected by `get:` in `pubspec.yaml`.
   - FA02: `Get.to`, `Get.back`, `Get.dialog`, and `Get.snackbar` inside a controller are the GetX form of FA02. Record existing ones as known debt; do not add more. Prefer exposing state that the view reacts to.
   - FA04: `Get.put` and `Get.lazyPut` of repositories belong in bindings, which are the DI setup.
 
+## Other state libraries, or none
+
+When the project uses a library this skill does not name (for example Refena, MobX, signals) or no library at all (`StatefulWidget`, singletons, an event bus):
+
+1. Load the closest reference: Riverpod-like provider libraries → `state/riverpod.md`; `ChangeNotifier`, `ValueNotifier`, or plain `State` classes → `state/provider.md`; event-driven blocs → `state/bloc.md`.
+2. Decide which classes play the view model role and write that mapping under Stack in `ARCHITECTURE.md`, so the next agent does not have to work it out again.
+3. Do not introduce a state library as a side effect of a task.
+
+## No repository layer
+
+Some apps have no repositories: services or notifiers hold data access, caching, and state together. Then:
+
+- Treat the classes that own a data type (`XService`) as the repository role for FA05, FA06, and FA08, and the true data sources (HTTP clients, database classes, gateways) as services for FA01.
+- Record "no repository layer" under Decisions, and whether new code should add one. Do not count the existing shape as debt unless the team decides it is.
+
 ## Mixed projects
 
 Two state libraries, or two layouts, in one app.

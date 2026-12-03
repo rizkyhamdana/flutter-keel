@@ -1,0 +1,14 @@
+# flutter-keel baseline. Counts may go down, never up. Update with scripts/arch-check.sh --update
+# FA01 UI imports a repository, data source, local database, data service (LocalDataService, SharedPreferencesService, API models), API client, or HTTP client
+FA01=0
+# FA02 State class uses BuildContext, navigation, or dialogs
+FA02=0
+# FA03 Domain imports Flutter UI (incl. material_ui, cupertino_ui, lib/ui/), an HTTP client, or data-layer services or API models
+FA03=1
+FA03:lib/domain/use_cases/booking/booking_share_use_case.dart
+# FA04 Repository or service constructed outside the DI setup
+FA04=0
+# FA05 Repository imports another repository
+FA05=0
+# FA06 Repository or state file longer than 800 lines
+FA06=0

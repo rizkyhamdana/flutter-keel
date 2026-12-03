@@ -18,7 +18,7 @@ Rules come from the official Flutter architecture guidance: https://docs.flutter
    - flutter_bloc → `references/state/bloc.md`
    - Riverpod → `references/state/riverpod.md`
    - Provider / ChangeNotifier → `references/state/provider.md`
-   - GetX, or more than one state library → `references/legacy.md`
+   - GetX, more than one state library, another library, or none → `references/legacy.md`
 
 ## Step 1: Pick the mode
 
@@ -47,7 +47,7 @@ Default and conditional guidance (FA06 file size, FA07 API models, use cases, Re
 1. Decide where each new file goes from `ARCHITECTURE.md` or the detected layout (`references/structure.md` has a placement table). If a rule needs a folder the project does not have yet (for example domain models), create it following `references/structure.md` and list it in the report as a decision to record in `ARCHITECTURE.md`.
 2. Write the code following the hard rules and the state management reference.
 3. Before you say the task is done, check every file you created or changed:
-   - [ ] No repository, data source, local database, API client, `dio`, or `http` import in screens or widgets (the place that creates a bloc or view model, such as a route builder, may import repository interfaces)
+   - [ ] No repository, data source, local database, API client, `dio`, or `http` import in screens or widgets (the place that creates a bloc or view model, such as a route builder, may import and read repositories to pass them in)
    - [ ] No `BuildContext`, `Navigator`, `showDialog`, or `ScaffoldMessenger` in state classes
    - [ ] No Flutter UI, HTTP, service, or API model import in domain code
    - [ ] No `XRepository()` or `XService()` outside the DI setup

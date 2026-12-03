@@ -34,9 +34,22 @@ Audit the architecture of this app.
 
 The agent writes three files to your project: `ARCHITECTURE.md` (your stack, decisions, and known debt), `.arch-baseline` (the counts), and `scripts/arch-check.sh` (the check). From then on, the skill runs by itself whenever the agent edits screens, blocs, repositories, or services.
 
+## Tested on public apps
+
+Audits of four open-source Flutter apps, each count confirmed by opening sample files. Commits, the files each audit wrote, and steps to reproduce are in [docs/proof](./docs/proof/README.md).
+
+| App | Stack | UI reaching into data (FA01) | State classes navigating (FA02) | Built outside DI (FA04) | Files over 800 lines (FA06) |
+|---|---|---|---|---|---|
+| Compass (official Flutter sample) | Provider | 0 | 0 | 0 | 0 |
+| LocalSend | Refena | 5 | 6 | 1 | 1 |
+| Bagisto mobile | BLoC | 21 | 0 | 13 | 6 |
+| Ente Photos | No state library | 66 | 0 | 7 | 10 |
+
+The same feature request, given to two agents on Bagisto's cart screen, shows what the skill changes. The cart page already builds a repository inside its widget. The agent without the skill copied that pattern, and `arch-check.sh` failed (`FA01 21 -> 22`, naming the new widget). The agent with the skill injected the repository through a factory in the DI setup and passed. On a part of the app that was already clean, both agents wrote the same clean code. Details in [docs/proof](./docs/proof/README.md).
+
 ## What changes
 
-Ask an agent without the skill to "show the user's orders on the profile screen", and it can write this:
+Agents copy the code around them. Next to a screen that already calls the data layer, an agent without the skill can write this:
 
 ```dart
 class ProfileScreen extends StatefulWidget { /* ... */ }

@@ -1,0 +1,7 @@
+FA01  21  ok  UI calls or constructs a repository, or imports a service, local storage, the GraphQL client, or an HTTP client (passing a repository from context into a BlocProvider or route is composition and allowed)
+FA02  0  ok  State class uses BuildContext, navigation, or dialogs
+FA03  1  ok  Domain imports Flutter UI, an HTTP client, local storage, or data-layer services or API models
+FA04  13  ok  Repository or service constructed outside the DI setup (factory singletons FCMService and FirebaseService are lookups and not counted)
+FA05  0  ok  Repository imports another repository
+FA06  6  ok  Repository or state file longer than 800 lines
+arch-check: passed.

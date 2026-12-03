@@ -2,6 +2,25 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-03
+
+Fixes and guidance from audits of four public Flutter apps (Compass, LocalSend, Bagisto mobile, Ente Photos). Results are in `docs/proof/`.
+
+### Added
+- Guidance for state libraries the skill does not name, for apps with no state library, and for apps with no repository layer (`legacy.md`, `detection.md`).
+- Audit: a Script tuning section in the report, a miss check for FA03, guidance for composition pages and provider folders, and a churn fallback command for shallow clones.
+- Guidance for static client factories and token-bound repositories (inject a factory).
+- `docs/proof/`: audit outputs, a with/without comparison, and reproduction steps.
+
+### Changed
+- FA03 also flags domain imports of `material_ui`, `cupertino_ui`, and the app's `ui/` folder.
+- FA01 also flags imports from a `db/` folder.
+- `.mapper.dart` files are treated as generated.
+- The audit's write list now names the `.gitattributes` line it adds.
+
+### Fixed
+- FA04 caught no construction formatted onto its own line after `=>`.
+
 ## [1.0.0] - 2026-12-03
 
 First stable release. The rule IDs, the `.arch-baseline` format, the `arch-check.sh` command line, and the `ARCHITECTURE.md` sections are now the public contract (see Stability in the README).

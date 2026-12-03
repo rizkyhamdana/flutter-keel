@@ -1,0 +1,26 @@
+# flutter-keel baseline. Counts may go down, never up. Update with scripts/arch-check.sh --update
+# FA01 UI imports a data service (persistence, HTTP client, isolate/Rust networking API, shared_preferences) or a repository
+FA01=5
+FA01:lib/pages/debug/debug_page.dart
+FA01:lib/pages/device_details_page.dart
+FA01:lib/widget/dialogs/address_input_dialog.dart
+FA01:lib/widget/dialogs/favorite_dialog.dart
+FA01:lib/widget/dialogs/favorite_edit_dialog.dart
+# FA02 State class (Refena notifier or page view model) uses BuildContext, navigation, or dialogs
+FA02=6
+FA02:lib/pages/tabs/send_tab_vm.dart
+FA02:lib/pages/tabs/settings_tab_controller.dart
+FA02:lib/pages/tabs/settings_tab_vm.dart
+FA02:lib/provider/network/send_provider.dart
+FA02:lib/provider/network/server/controller/receive_controller.dart
+FA02:lib/provider/network/webrtc/webrtc_receiver.dart
+# FA03 Domain imports Flutter UI, an HTTP client, or data-layer services or API models
+FA03=0
+# FA04 Service or repository constructed outside a provider declaration or the DI setup
+FA04=1
+FA04:lib/provider/settings_provider.dart
+# FA05 Repository imports another repository
+FA05=0
+# FA06 Provider, repository, or state file longer than 800 lines
+FA06=1
+FA06:lib/provider/network/send_provider.dart

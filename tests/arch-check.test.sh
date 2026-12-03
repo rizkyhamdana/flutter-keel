@@ -195,6 +195,30 @@ expect "FA01 counts a bare relative api_client.dart import" grep -qx 'FA01:lib/u
 expect "generated .gen.dart and app_localizations files are skipped" sh -c "! grep -qE 'FA01:lib/(ui/y|l10n)/' '$proj/.arch-baseline'"
 expect "a file name containing = is read as a file" grep -qx 'FA01:lib/ui/z/widgets/z=odd_screen.dart' "$proj/.arch-baseline"
 
+# --- 1.1 gaps found by the public-app audits ------------------------------------
+new_project
+put lib/domain/use_cases/share.dart "import 'package:material_ui/material_ui.dart';"
+put lib/domain/use_cases/format.dart "import '../../ui/core/ui/date_format.dart';"
+put lib/ui/cart/widgets/greeting_card.dart "class GreetingCard {
+  final make = () =>
+      AccountRepository(
+        client: buildClient(token),
+      );
+}"
+put lib/data/repositories/user_repository.dart "class UserRepository {
+  UserRepository(
+    this._client,
+  );
+}"
+put lib/ui/m/widgets/m_screen.mapper.dart "import 'package:dio/dio.dart';"
+put lib/ui/gallery/widgets/gallery_screen.dart "import 'package:photos/db/files.dart';"
+run --update
+expect "FA03 counts material_ui and imports of the ui/ folder" count_is FA03 2
+expect "FA04 counts a construction split across lines after =>" grep -qx 'FA04:lib/ui/cart/widgets/greeting_card.dart' "$proj/.arch-baseline"
+expect "FA04 ignores a multi-line constructor declaration" baseline_lacks "FA04:lib/data/repositories/user_repository.dart"
+expect "generated .mapper.dart files are skipped" baseline_lacks "lib/ui/m/widgets/m_screen.mapper.dart"
+expect "FA01 counts imports from a db/ folder" grep -qx 'FA01:lib/ui/gallery/widgets/gallery_screen.dart' "$proj/.arch-baseline"
+
 # --- ratchet ----------------------------------------------------------------
 new_project
 put lib/feature/a/a_page.dart "import '../../data/repository/a_repository.dart';"

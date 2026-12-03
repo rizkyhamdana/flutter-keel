@@ -23,7 +23,7 @@ rules() {
   rule FA01 match \
     '(^|/)(ui|presentation|pages?|screens?|views?|widgets?)/|_(page|screen|view|sheet|dialog|widget)\.dart$' \
     '(^|/)(view_?models?|blocs?|cubits?|notifiers?|providers?|controllers?)/|(^|/|_)(bloc|cubit|notifier|view_?model|provider|controller)\.dart$' \
-    '^[[:space:]]*import[[:space:]].*(/repositor(y|ies)/|/data_?sources?/|/databases?/|_repository(_impl)?\.dart|_data_?source\.dart|_(dao|db)\.dart|(^|[^A-Za-z0-9])api_(client|service)\.dart|package:dio/|package:http/)' \
+    '^[[:space:]]*import[[:space:]].*(/repositor(y|ies)/|/data_?sources?/|/databases?/|/db/|_repository(_impl)?\.dart|_data_?source\.dart|_(dao|db)\.dart|(^|[^A-Za-z0-9])api_(client|service)\.dart|package:dio/|package:http/)' \
     'UI imports a repository, data source, local database, API client, or HTTP client'
   rule FA02 match \
     '(^|/|_)(bloc|cubit|notifier|view_?model|controller)\.dart$' \
@@ -33,8 +33,8 @@ rules() {
   rule FA03 match \
     '(^|/)domain/' \
     '' \
-    '^[[:space:]]*import[[:space:]].*(package:flutter/(material|widgets|cupertino|services|painting|rendering)\.dart|package:dio/|package:http/|/data/(services?|models?|data_?sources?|api)/|(_service|_data_?source|_dto|_api_model|_response)\.dart)' \
-    'Domain imports Flutter UI, an HTTP client, or data-layer services or API models'
+    '^[[:space:]]*import[[:space:]].*(package:flutter/(material|widgets|cupertino|services|painting|rendering)\.dart|package:dio/|package:http/|package:(material_ui|cupertino_ui)/|(/|\.\./)ui/|/data/(services?|models?|data_?sources?|api)/|(_service|_data_?source|_dto|_api_model|_response)\.dart)' \
+    'Domain imports Flutter UI, the ui/ folder, an HTTP client, or data-layer services or API models'
   rule FA04 match \
     '.' \
     '(^|/)(di|injection|injector|locator|service_locator|dependencies)(/|[^/]*\.dart$)|(^|/)main[^/]*\.dart$|_providers?\.dart$|(^|/)providers?/' \
@@ -52,7 +52,7 @@ rules() {
     'Repository or state file longer than 800 lines'
 }
 
-GENERATED_RE='\.(g|freezed|mocks|gr|config|gen|pb|pbenum|pbjson|pbserver|pbgrpc|chopper)\.dart$|(^|/)app_localizations[^/]*\.dart$'
+GENERATED_RE='\.(g|freezed|mocks|gr|config|gen|mapper|pb|pbenum|pbjson|pbserver|pbgrpc|chopper)\.dart$|(^|/)app_localizations[^/]*\.dart$'
 BASELINE=.arch-baseline
 
 cd "$(dirname "$0")/.." || exit 2
@@ -80,14 +80,23 @@ find lib -type f -name '*.dart' | grep -Ev "$GENERATED_RE" | LC_ALL=C sort > "$t
 # Writes a comment-stripped copy of every file to $tmp/src, in one awk pass.
 # A // or /* only starts a comment at the start of a line or after whitespace,
 # so 'https://', '*/*' and 'image/*' in strings survive. Carriage returns are
-# dropped.
+# dropped. A line ending in => is joined with the next one, so a construction
+# formatted onto its own line (`() =>` then `XRepository(`) is still seen.
 mkdir "$tmp/src"
 if [ -s "$tmp/files" ]; then
   sed 's#/[^/]*$##' "$tmp/files" | LC_ALL=C sort -u | tr '\n' '\0' | (cd "$tmp/src" && xargs -0 mkdir -p)
   # awk writes nothing for an empty file, so create every copy first.
   tr '\n' '\0' < "$tmp/files" | (cd "$tmp/src" && xargs -0 touch)
   tr '\n' '\0' < "$tmp/files" | xargs -0 awk -v dest="$tmp/src" '
-    FNR == 1 { if (outfile != "") close(outfile); outfile = dest "/" FILENAME; inblock = 0 }
+    function emit(text) {
+      if (text ~ /=>[ \t]*$/) { held = held text " "; return }
+      print held text > outfile; held = ""
+    }
+    FNR == 1 {
+      if (outfile != "") { if (held != "") print held > outfile; close(outfile) }
+      outfile = dest "/" FILENAME; inblock = 0; held = ""
+    }
+    END { if (outfile != "" && held != "") print held > outfile }
     {
       sub(/\r$/, "")
       line = $0; out = ""
@@ -104,7 +113,7 @@ if [ -s "$tmp/files" ]; then
         if (b > 0) { out = out substr(line, 1, b - 1); line = substr(line, b + 2); inblock = 1; continue }
         out = out line; break
       }
-      print out > outfile
+      emit(out)
     }'
 fi
 

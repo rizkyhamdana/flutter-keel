@@ -2,7 +2,7 @@
   "name": "flutter-keel",
   "displayName": "flutter-keel",
   "description": "Keeps an existing Flutter app on the official Flutter architecture without a rewrite: guardrail on every edit, repeatable audit, and a ratchet so architecture debt only goes down.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": { "name": "rizkyhamdana" },
   "homepage": "https://github.com/rizkyhamdana/flutter-keel",
   "repository": "https://github.com/rizkyhamdana/flutter-keel",

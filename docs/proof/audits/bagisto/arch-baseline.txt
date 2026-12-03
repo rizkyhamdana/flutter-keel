@@ -1,0 +1,54 @@
+# flutter-keel baseline. Counts may go down, never up. Update with scripts/arch-check.sh --update
+# FA01 UI calls or constructs a repository, or imports a service, local storage, the GraphQL client, or an HTTP client (passing a repository from context into a BlocProvider or route is composition and allowed)
+FA01=21
+FA01:lib/core/widgets/channel_logo.dart
+FA01:lib/features/account/presentation/pages/add_address_page.dart
+FA01:lib/features/account/presentation/pages/add_review_page.dart
+FA01:lib/features/account/presentation/pages/downloadable_products_page.dart
+FA01:lib/features/account/presentation/pages/guest_eu_withdrawal_page.dart
+FA01:lib/features/account/presentation/pages/invoice_detail_page.dart
+FA01:lib/features/account/presentation/pages/preferences_bottom_sheet.dart
+FA01:lib/features/account/presentation/pages/review_video_player_page.dart
+FA01:lib/features/account/presentation/pages/settings_bottom_sheet.dart
+FA01:lib/features/auth/presentation/pages/account_page.dart
+FA01:lib/features/cart/presentation/pages/cart_page.dart
+FA01:lib/features/checkout/presentation/helpers/checkout_access_guard.dart
+FA01:lib/features/checkout/presentation/pages/checkout_page.dart
+FA01:lib/features/checkout/presentation/pages/thankyou_page.dart
+FA01:lib/features/home/presentation/pages/home_page.dart
+FA01:lib/features/home/presentation/widgets/newsletter_subscribe_section.dart
+FA01:lib/features/home/presentation/widgets/recently_viewed_products_section.dart
+FA01:lib/features/product/presentation/pages/product_detail_page.dart
+FA01:lib/features/product/presentation/widgets/product_attributes_section.dart
+FA01:lib/features/product/presentation/widgets/product_reviews_section.dart
+FA01:lib/features/search/presentation/pages/search_page.dart
+# FA02 State class uses BuildContext, navigation, or dialogs
+FA02=0
+# FA03 Domain imports Flutter UI, an HTTP client, local storage, or data-layer services or API models
+FA03=1
+FA03:lib/features/auth/domain/services/auth_storage.dart
+# FA04 Repository or service constructed outside the DI setup (factory singletons FCMService and FirebaseService are lookups and not counted)
+FA04=13
+FA04:lib/core/wishlist/wishlist_cubit.dart
+FA04:lib/features/account/presentation/pages/add_review_page.dart
+FA04:lib/features/account/presentation/pages/guest_eu_withdrawal_page.dart
+FA04:lib/features/account/presentation/pages/preferences_bottom_sheet.dart
+FA04:lib/features/account/presentation/pages/settings_bottom_sheet.dart
+FA04:lib/features/auth/presentation/pages/account_page.dart
+FA04:lib/features/cart/presentation/pages/cart_page.dart
+FA04:lib/features/checkout/presentation/pages/checkout_page.dart
+FA04:lib/features/checkout/presentation/pages/thankyou_page.dart
+FA04:lib/features/home/presentation/widgets/newsletter_subscribe_section.dart
+FA04:lib/features/product/presentation/widgets/product_attributes_section.dart
+FA04:lib/features/product/presentation/widgets/product_reviews_section.dart
+FA04:lib/features/search/presentation/pages/search_page.dart
+# FA05 Repository imports another repository
+FA05=0
+# FA06 Repository or state file longer than 800 lines
+FA06=6
+FA06:lib/features/account/data/repository/account_repository.dart
+FA06:lib/features/cart/presentation/bloc/cart_bloc.dart
+FA06:lib/features/category/presentation/bloc/product_list_bloc.dart
+FA06:lib/features/checkout/data/repository/checkout_repository.dart
+FA06:lib/features/checkout/presentation/bloc/checkout_bloc.dart
+FA06:lib/features/product/presentation/bloc/product_detail_bloc.dart

@@ -1,10 +1,11 @@
 # Audit
 
-An audit measures the architecture of an existing app and records the result so the next change can be checked against it. It is read-only on source code. It writes exactly three files:
+An audit measures the architecture of an existing app and records the result so the next change can be checked against it. It is read-only on source code. It writes three files and one line:
 
 - `ARCHITECTURE.md`, from `templates/ARCHITECTURE.md`
 - `.arch-baseline`, written by the script
 - `scripts/arch-check.sh`, from `templates/arch-check.sh`
+- the line `.arch-baseline text eol=lf` in the `.gitattributes` next to the app's `pubspec.yaml` (created if missing)
 
 "Audit the architecture" means the full audit, including these three files. If the user asks only for a report or a review, show the report and ask before writing the files.
 
@@ -12,7 +13,7 @@ An audit measures the architecture of an existing app and records the result so 
 
 1. **Learn the project.** Run the detection in `detection.md` and read any existing `ARCHITECTURE.md`. Find the composition root: the file or files that construct repositories and services once and hand them out. It is usually the DI registration file, but it can be a router or an app-level widget.
 2. **Install the script.** If `scripts/arch-check.sh` is missing, copy `templates/arch-check.sh` there and run `chmod +x scripts/arch-check.sh`.
-3. **Tune the rule paths** in the script's `rules()` function to this project. Change patterns, never rule IDs. If a change alters what a rule covers, update its description string to match.
+3. **Tune the rule paths** in the script's `rules()` function to this project. Change patterns, never rule IDs. If a change alters what a rule covers, update its description string to match. You may also add generated-file suffixes the project uses to `GENERATED_RE`. Nearly every project needs some tuning: the defaults know common names, not the project's own data-access classes.
    - FA01 include: every folder and file suffix that holds UI in this project (screens, sheets, dialogs, cards, shared base widgets).
    - FA01 pattern: add the project's own data-access names: API helpers, local database classes (`XDb`, DAOs, preference wrappers).
    - FA02 include: the project's state class file pattern.
@@ -20,12 +21,15 @@ An audit measures the architecture of an existing app and records the result so 
    - FA04 pattern: a factory singleton (`factory X() => _instance`) is a lookup, not a new object. Leave it out of the pattern by listing the class names the project really constructs, and record the singletons under Intentional exceptions so the team can confirm.
    - FA05 include: where repositories live. Implementations named `<name>_repository_<suffix>.dart` (`_impl`, `_remote`, `_local`) may import their own `<name>_repository.dart`; check other naming schemes by hand.
    - A widget whose only job is to build view models from DI (a "container" or route builder) is composition, not an FA01 violation: exclude it and list it under Intentional exceptions.
-4. **Count.** Make sure `.arch-baseline` keeps LF line endings on every checkout: add `.arch-baseline text eol=lf` to `.gitattributes`. Run `scripts/arch-check.sh --update` and read the counts. On a first audit, rerun `--update` as often as tuning needs: if tuning raises a count and the script refuses, delete `.arch-baseline` and run `--update` again. The baseline becomes binding when you write `ARCHITECTURE.md` in step 7.
-5. **Check for false alarms.** For every rule with a non-zero count, open at least three listed files and confirm each is a real violation. If a pattern produces false alarms, narrow it and repeat step 4.
+   - When pages commonly read a repository from context only to hand it to `BlocProvider`, match repository *calls* (`repository.fetch(`, `XRepository(`) in FA01 instead of repository *imports*, so composition is not counted.
+   - When providers or DI declarations live in the same folder as notifiers (`lib/provider/`), exclude the declaration files by name rather than the whole folder, or the folder hides real violations.
+4. **Count.** Run `scripts/arch-check.sh --update` and read the counts. On a first audit, rerun `--update` as often as tuning needs: if tuning raises a count and the script refuses, delete `.arch-baseline` and run `--update` again. The baseline becomes binding when you write `ARCHITECTURE.md` in step 7.
+5. **Check for false alarms.** For every rule with a non-zero count, open at least three listed files (all of them when fewer are listed) and confirm each is a real violation. If a pattern produces false alarms, narrow it and repeat step 4.
 6. **Check for misses.** Search all of `lib/` for what each rule is about, and compare with the script's list:
    - FA01: `grep -rlE 'Repository|Db\.instance|ApiService|ApiHelper' lib/` restricted to UI files.
    - FA04: `grep -rnE '[A-Z][A-Za-z0-9]*(Repository|Service|Client)[A-Za-z0-9]*\(' lib/` outside the composition root. Add the project's own service and client class names to the FA04 pattern.
    - FA02: state classes that reach a global navigator, `Get.` helpers, or a stored context.
+   - FA03: domain files importing anything under `ui/`, Flutter UI packages (`material`, `material_ui`, `cupertino_ui`), storage packages, or services.
    Files that are real violations but missing from the list mean a pattern is too narrow: widen it and repeat step 4.
 7. **Check the audit-only rules by reading.**
    - FA07: in UI files, look for imports of API or database model files (`*_response.dart`, `*_dto.dart`, `*_api_model.dart`, the project's model folder, or database row classes). Report it as "about N files" and say whether the app has domain models at all.
@@ -59,8 +63,11 @@ Detected: <state library> · <layout> · <DI mechanism and composition root>
 ### Intentional exceptions recorded
 - <path or pattern>: <reason>
 
+### Script tuning
+- <rule>: <pattern change and why>
+
 ### Other findings
-- <debt no rule covers: global mutable state, large files outside FA06's scope, data access in non-UI helpers>
+- <debt no rule covers: global mutable state, a data layer importing UI or state classes, large files outside FA06's scope, data access in non-UI helpers>
 
 ### Not checked
 - <anything skipped and why>
@@ -85,7 +92,11 @@ Inside a rule, start with the files that change most often:
 git log --format= --name-only --since=6.months -- lib | sort | uniq -c | sort -rn | head -20
 ```
 
-When the history is too short to show churn, start with shared base classes and the files imported by the most other files.
+When the history is too short to show churn (a shallow or squashed clone), start with shared base classes and the files imported by the most other files:
+
+```bash
+grep -rhoE "^import '[^']+'" lib | sort | uniq -c | sort -rn | head -20
+```
 
 ## Re-audit
 

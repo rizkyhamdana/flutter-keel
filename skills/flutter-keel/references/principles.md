@@ -126,6 +126,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
 **Service locators:** `getIt<T>()` (or `locator<T>()`) is read only in the DI setup and where blocs or view models are created (`BlocProvider(create: ...)`, route builders). A bloc, repository, or service that calls the locator itself hides its dependencies just as `XRepository()` does.
 
+**Static client factories:** a widget or bloc that builds its own client (`GraphQLClientProvider.buildClient()`, `Dio(...)`) is the same problem as constructing a repository: move the construction into the DI setup and inject the result. When a client needs a per-user token, inject a factory (`token → repository`) registered in the DI setup.
+
 **Factory singletons:** a class whose factory constructor returns one shared instance (`factory LocationService() => _instance`) is a lookup, not a new object, but it still cannot be replaced in tests. Treat existing ones as intentional exceptions; give new code an injected instance.
 
 **Checked by:** `arch-check.sh` (DI setup files, `main*.dart`, and provider files are excluded). Locator calls inside state classes are checked by reading, during audits.
