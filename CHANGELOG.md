@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-03
+
+### Added
+- Commands, as small user-invoked skills that run a mode of `flutter-keel`: `/keel-audit` (with `report-only`), `/keel-check` (runs the ratchet and explains each result), `/keel-fix [rule, file, or feature]`, and `/keel-init [state library]`. Guardrail mode stays automatic. Plain requests still work.
+- README: a Commands section, including the plugin form (`/flutter-keel:keel-audit`).
+
 ## [1.1.0] - 2026-12-03
 
 Fixes and guidance from audits of four public Flutter apps (Compass, LocalSend, Bagisto mobile, Ente Photos). Results are in `docs/proof/`.

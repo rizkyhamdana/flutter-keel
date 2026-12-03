@@ -26,13 +26,26 @@ In your Flutter project:
 npx skills add rizkyhamdana/flutter-keel
 ```
 
-Then ask your agent:
+Then run the audit:
 
 ```text
-Audit the architecture of this app.
+/keel-audit
 ```
 
-The agent writes three files to your project: `ARCHITECTURE.md` (your stack, decisions, and known debt), `.arch-baseline` (the counts), and `scripts/arch-check.sh` (the check). From then on, the skill runs by itself whenever the agent edits screens, blocs, repositories, or services.
+Or just ask in your own words: "audit the architecture of this app". The agent writes three files to your project: `ARCHITECTURE.md` (your stack, decisions, and known debt), `.arch-baseline` (the counts), and `scripts/arch-check.sh` (the check). From then on, the skill runs by itself whenever the agent edits screens, blocs, repositories, or services.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/keel-audit` | Audits the app, writes the three files, and ranks what to fix first. Add `report-only` to skip writing files. |
+| `/keel-check` | Runs `scripts/arch-check.sh` and explains each result: which file broke which rule, and how to fix it. Changes nothing. |
+| `/keel-fix [rule, file, or feature]` | Pays down one piece of debt with a small, verified refactor, for example `/keel-fix FA01 cart`. With no argument, it proposes the top item from the last audit. |
+| `/keel-init [bloc, riverpod, or provider]` | Sets up a new app: official layout, `ARCHITECTURE.md`, and a zero baseline. |
+
+You never need a command for the guardrail: it runs on every edit. Plain requests work too; the commands are shortcuts to the same modes.
+
+In Claude Code, the commands are `/keel-audit` and so on when installed with `npx skills add`, and `/flutter-keel:keel-audit` and so on when installed as a plugin. In other agents, if there is no slash menu for skills, ask for the command by name, for example "run keel-check".
 
 ## Tested on public apps
 
@@ -94,9 +107,9 @@ audit ──► ARCHITECTURE.md + .arch-baseline ──► guardrail on every ed
 | Mode | When | What the agent does |
 |---|---|---|
 | Guardrail | Every edit, automatically | Places files where the project expects them, follows the rules, checks the files it touched |
-| Audit | "Audit the architecture" | Counts violations, confirms them by reading samples, writes the three files, ranks what to fix first |
-| Refactor | "Fix the FA01 findings in the cart feature" | One small, verified step at a time, then locks in the lower count |
-| Scaffold | New or empty app | Sets up the official layout, `ARCHITECTURE.md`, and a zero baseline |
+| Audit | `/keel-audit`, or "audit the architecture" | Counts violations, confirms them by reading samples, writes the three files, ranks what to fix first |
+| Refactor | `/keel-fix FA01 cart`, or "fix the FA01 findings in the cart feature" | One small, verified step at a time, then locks in the lower count |
+| Scaffold | `/keel-init`, or a new, empty app | Sets up the official layout, `ARCHITECTURE.md`, and a zero baseline |
 
 Projects that already break the rules are the normal case. Existing violations are recorded as known debt. The agent does not add to them, and fixes them only when the fix is small and inside the task.
 

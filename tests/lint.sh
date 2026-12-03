@@ -96,6 +96,20 @@ for link in $(grep -oE '\]\(\./[^)#]+' README.md CONTRIBUTING.md | sed -E 's/.*\
 done
 check "CONTRIBUTING explains how to add a state library" grep -qi 'state library' CONTRIBUTING.md
 
+# --- command skills ---------------------------------------------------------------
+for c in keel-audit keel-check keel-fix keel-init; do
+  F="skills/$c/SKILL.md"
+  check "$c exists" test -s "$F"
+  check "$c name matches its folder" grep -qx "name: $c" "$F"
+  check "$c is user-invoked only" grep -qx 'disable-model-invocation: true' "$F"
+  check "$c description names /$c" sh -c "sed -n 's/^description: //p' '$F' | grep -qF '/$c'"
+  check "$c loads the flutter-keel skill" grep -qF '../flutter-keel/SKILL.md' "$F"
+  check "$c says how to install flutter-keel if missing" grep -qF 'npx skills add rizkyhamdana/flutter-keel' "$F"
+  check "$c is listed in the main SKILL.md" grep -qF "/$c" "$SK/SKILL.md"
+  check "$c is listed in the README" grep -qF "/$c" README.md
+  check "$c stays short (<= 40 lines)" test "$(wc -l < "$F" | tr -d ' ')" -le 40
+done
+
 # --- summary --------------------------------------------------------------------
 echo
 if [ "$failures" -eq 0 ]; then echo "all lint checks passed"; else echo "$failures lint check(s) failed"; exit 1; fi

@@ -29,6 +29,10 @@ Rules come from the official Flutter architecture guidance: https://docs.flutter
 | "clean up", "refactor", fixing audit findings | Refactor | `references/refactor.md` |
 | Empty `lib/` or a new app | Scaffold | `references/structure.md`, `references/templates/ARCHITECTURE.md` |
 
+## Commands
+
+Users can also run a mode directly: `/keel-audit` (audit), `/keel-check` (run and explain the ratchet), `/keel-fix [rule, file, or feature]` (refactor), `/keel-init` (scaffold). Each command loads this skill and follows the matching mode below. Guardrail mode has no command: it runs on every edit.
+
 ## Hard rules
 
 These apply to every line you write. Full reasons and examples: `references/principles.md`.
