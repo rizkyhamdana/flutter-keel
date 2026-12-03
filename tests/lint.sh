@@ -110,6 +110,18 @@ for c in keel-audit keel-check keel-fix keel-init; do
   check "$c stays short (<= 40 lines)" test "$(wc -l < "$F" | tr -d ' ')" -le 40
 done
 
+# --- frontmatter parses as YAML ------------------------------------------------------
+# Skill installers skip a SKILL.md whose frontmatter is not valid YAML, for
+# example an unquoted description containing ": ".
+for f in skills/*/SKILL.md; do
+  check "$f frontmatter is valid YAML with name and description" ruby -ryaml -e '
+    text = File.read(ARGV[0])
+    m = text.match(/\A---\n(.*?)\n---\n/m) or exit 1
+    data = YAML.safe_load(m[1])
+    exit 1 unless data.is_a?(Hash) && data["name"].is_a?(String) && data["description"].is_a?(String)
+  ' "$f"
+done
+
 # --- summary --------------------------------------------------------------------
 echo
 if [ "$failures" -eq 0 ]; then echo "all lint checks passed"; else echo "$failures lint check(s) failed"; exit 1; fi

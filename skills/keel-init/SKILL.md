@@ -1,6 +1,6 @@
 ---
 name: keel-init
-description: Sets up a new Flutter app on the official Flutter architecture with flutter-keel: folder layout, ARCHITECTURE.md, and a zero baseline. Use only when the user runs /keel-init or asks for the keel-init command by name.
+description: Sets up a new Flutter app on the official Flutter architecture with flutter-keel, including the folder layout, ARCHITECTURE.md, and a zero baseline. Use only when the user runs /keel-init or asks for the keel-init command by name.
 disable-model-invocation: true
 argument-hint: "[state library, for example bloc or riverpod]"
 ---
