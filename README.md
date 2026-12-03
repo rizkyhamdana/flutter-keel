@@ -149,7 +149,16 @@ FA04  17  ok  Repository or service constructed outside the DI setup
 arch-check: FAILED. New architecture violations above. See ARCHITECTURE.md for how to fix them.
 ```
 
-`--update` never raises a number. Raising one means editing `.arch-baseline` by hand or deleting and re-creating it, and either shows up in the diff. When a change fixes one file and breaks another, the count stays the same and the check passes, but the newly breaking file is listed with a warning so a reviewer still sees it.
+The count is files: a widget that builds three repositories counts once. Next to each file, `.arch-baseline` also records how many of its lines break the rule, so a file that is already listed cannot quietly get worse:
+
+```text
+FA01  42  DEEPER in 1 file(s)  UI imports a repository, data source, local database, API client, or HTTP client
+    deeper: lib/feature/cart/cart_page.dart 2 -> 3
+```
+
+That fails like a rise in the count. A file's number is matching lines, not violations: two on one line count once. If a reformat splits one matching line into two, raise that file's number in `.arch-baseline` by hand.
+
+`--update` never raises a number. Raising one means editing `.arch-baseline` by hand or deleting and re-creating it, and either shows up in the diff. When a change fixes one file and breaks another, or renames a file, the count stays the same and the check passes, but the newly breaking file is listed with a warning so a reviewer still sees it.
 
 Run it in CI:
 
@@ -203,7 +212,7 @@ The Flutter team publishes [`flutter-apply-architecture-best-practices`](https:/
 From 1.0.0, these are the public contract and follow [semantic versioning](https://semver.org/). Changing any of them is a major release:
 
 - Rule IDs FA01 to FA08 and what each one means.
-- The `.arch-baseline` format: `ID=count` lines and `ID:path` lines.
+- The `.arch-baseline` format: `ID=count` lines and `ID:path` lines, which may end in `=count` (from 1.3.0; lines without it are still read).
 - The `arch-check.sh` command line: no argument, `--update`, and exit codes `0`, `1`, `2`.
 - The section headings of `ARCHITECTURE.md`.
 

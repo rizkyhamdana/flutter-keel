@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # flutter-keel ratchet check.
 # Counts files under lib/ that break each architecture rule and fails when a
-# count rises above the numbers recorded in .arch-baseline.
+# count rises above the numbers recorded in .arch-baseline. For each listed
+# file it also records how many lines break the rule, and fails when a file
+# that already breaks a rule gets more of them.
 #
 # Usage (from anywhere; the script works on the project that contains it):
 #   scripts/arch-check.sh            compare against .arch-baseline
@@ -117,7 +119,9 @@ if [ -s "$tmp/files" ]; then
     }'
 fi
 
-# violators KIND INCLUDE EXCLUDE ARGUMENT: prints each file that breaks the rule.
+# violators KIND INCLUDE EXCLUDE ARGUMENT: prints each file that breaks the
+# rule, a tab, and how many lines break it (empty for 'lines' rules, where a
+# file either breaks the rule or not).
 violators() {
   grep -E "$2" "$tmp/files" | {
     if [ -n "$3" ]; then grep -Ev "$3"; else cat; fi
@@ -125,16 +129,19 @@ violators() {
   [ -s "$tmp/candidates" ] || return 0
   case $1 in
     match)
-      ( cd "$tmp/src" && tr '\n' '\0' < "$tmp/candidates" | xargs -0 grep -El -- "$4" ) ;;
+      # -H keeps the name even for one file; the count follows the last ':'.
+      ( cd "$tmp/src" && tr '\n' '\0' < "$tmp/candidates" | xargs -0 grep -EcH -- "$4" ) \
+        | awk '{ i = match($0, /:[0-9]+$/); n = substr($0, i + 1) + 0; if (n > 0) print substr($0, 1, i - 1) "\t" n }' ;;
     lines)
       while IFS= read -r f; do
-        [ "$(wc -l < "$f" | tr -d ' ')" -gt "$4" ] && printf '%s\n' "$f"
+        [ "$(wc -l < "$f" | tr -d ' ')" -gt "$4" ] && printf '%s\t\n' "$f"
       done < "$tmp/candidates" ;;
     cross-import)
       while IFS= read -r f; do
         own=$(basename "$f" .dart | sed -E "s/($4)_[a-z0-9]+$/\\1/")
-        sed -nE "s#^[[:space:]]*import[[:space:]]+['\"]([^'\"]*/)?([A-Za-z0-9_]*$4)(_[a-z0-9]+)?\\.dart['\"].*#\\2#p" "$tmp/src/$f" \
-          | grep -vxF "$own" | grep -Ev '^(base|abstract)_' | grep -q . && printf '%s\n' "$f"
+        n=$(sed -nE "s#^[[:space:]]*import[[:space:]]+['\"]([^'\"]*/)?([A-Za-z0-9_]*$4)(_[a-z0-9]+)?\\.dart['\"].*#\\2#p" "$tmp/src/$f" \
+          | grep -vxF "$own" | grep -Ev '^(base|abstract)_' | grep -c .)
+        [ "$n" -gt 0 ] && printf '%s\t%s\n' "$f" "$n"
       done < "$tmp/candidates" ;;
   esac
   return 0
@@ -146,7 +153,18 @@ baseline_count() {
   [ -f "$BASELINE" ] || return 0
   tr -d '\r' < "$BASELINE" | sed -E -n "s/[[:space:]]*#.*$//; s/^$1[[:space:]]*=[[:space:]]*//p" | head -n 1
 }
-baseline_files() { [ -f "$BASELINE" ] && tr -d '\r' < "$BASELINE" | sed -n "s/^$1://p"; }
+# baseline_entries ID: prints 'path<TAB>count' for each 'ID:path=count' line.
+# A line without '=count' (written before 1.3.0, or by a 'lines' rule) prints
+# an empty count, which is never compared.
+baseline_entries() {
+  [ -f "$BASELINE" ] || return 0
+  tr -d '\r' < "$BASELINE" | awk -v id="$1:" '
+    index($0, id) == 1 {
+      p = substr($0, length(id) + 1); n = ""
+      if (match(p, /=[0-9]+$/)) { n = substr(p, RSTART + 1); p = substr(p, 1, RSTART - 1) }
+      print p "\t" n
+    }'
+}
 
 went_up=0
 went_down=0
@@ -154,7 +172,8 @@ went_down=0
 
 rule() {
   id=$1 kind=$2 include=$3 exclude=$4 arg=$5 desc=$6
-  violators "$kind" "$include" "$exclude" "$arg" | LC_ALL=C sort > "$tmp/$id.now"
+  violators "$kind" "$include" "$exclude" "$arg" | LC_ALL=C sort > "$tmp/$id.counts"
+  cut -f1 "$tmp/$id.counts" | LC_ALL=C sort > "$tmp/$id.now"
   now=$(wc -l < "$tmp/$id.now" | tr -d ' ')
   was=$(baseline_count "$id")
   case $was in
@@ -163,7 +182,10 @@ rule() {
       exit 2 ;;
   esac
 
-  { echo "# $id $desc"; echo "$id=$now"; sed "s/^/$id:/" "$tmp/$id.now"; } >> "$tmp/new"
+  {
+    echo "# $id $desc"; echo "$id=$now"
+    awk -F '\t' -v id="$id" '{ if ($2 == "") print id ":" $1; else print id ":" $1 "=" $2 }' "$tmp/$id.counts"
+  } >> "$tmp/new"
 
   if [ -z "$was" ]; then
     printf '%s  %s  new rule, not in baseline  %s\n' "$id" "$now" "$desc"
@@ -173,12 +195,26 @@ rule() {
   # Files that break the rule now but are not in the baseline. When the count
   # did not rise, these are swaps (one file fixed, another broken) or renames:
   # named so a reviewer sees them, but not a failure.
-  baseline_files "$id" | LC_ALL=C sort > "$tmp/$id.was"
+  baseline_entries "$id" > "$tmp/$id.wascounts"
+  cut -f1 "$tmp/$id.wascounts" | LC_ALL=C sort > "$tmp/$id.was"
   LC_ALL=C comm -13 "$tmp/$id.was" "$tmp/$id.now" > "$tmp/$id.new"
+
+  # Files listed in both, with a recorded count on each side, whose count moved.
+  awk -F '\t' '
+    NR == FNR { if ($2 != "") was[$1] = $2; next }
+    ($1 in was) && $2 != "" && $2 + 0 != was[$1] + 0 {
+      print ($2 + 0 > was[$1] + 0 ? "deeper" : "fewer") "\t" $1 "\t" was[$1] "\t" $2
+    }' "$tmp/$id.wascounts" "$tmp/$id.counts" > "$tmp/$id.moved"
+  deeper=$(grep -c '^deeper' "$tmp/$id.moved")
+  grep -q '^fewer' "$tmp/$id.moved" && went_down=1
 
   if [ "$now" -gt "$was" ]; then
     went_up=1
     printf '%s  %s -> %s  UP +%s  %s\n' "$id" "$was" "$now" "$((now - was))" "$desc"
+  elif [ "$deeper" -gt 0 ]; then
+    went_up=1
+    [ "$now" -lt "$was" ] && went_down=1
+    printf '%s  %s  DEEPER in %s file(s)  %s\n' "$id" "$now" "$deeper" "$desc"
   elif [ "$now" -lt "$was" ]; then
     went_down=1
     printf '%s  %s -> %s  down %s  %s\n' "$id" "$was" "$now" "$((was - now))" "$desc"
@@ -186,6 +222,10 @@ rule() {
     printf '%s  %s  ok  %s\n' "$id" "$now" "$desc"
   fi
   sed 's/^/    new: /' "$tmp/$id.new"
+  awk -F '\t' '{ print "    " $1 ": " $2 " " $3 " -> " $4 }' "$tmp/$id.moved"
+  if [ "$deeper" -gt 0 ]; then
+    echo "    note: a file's number is the lines in it that break $id. If only formatting changed, raise that number in $BASELINE by hand so it shows in review."
+  fi
   if [ "$now" -le "$was" ] && [ -s "$tmp/$id.new" ]; then
     echo "    warning: these files newly break $id while others were fixed or renamed; the count did not rise, so this passes."
   fi
