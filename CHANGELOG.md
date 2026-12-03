@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-03
+
+### Added
+- `.arch-baseline` records, next to each listed file, how many of its lines break the rule (`FA01:lib/cart_page.dart=3`). `arch-check.sh` fails when a listed file's number goes up, shown as `DEEPER` with a `deeper:` line, so a new violation in a file that already breaks a rule no longer passes. Lower numbers show as `fewer:` and are locked in with `--update`. Suggested by Jen Johns John ([#1](https://github.com/rizkyhamdana/flutter-keel/issues/1)).
+- `/keel-check` explains `DEEPER` and `fewer:` lines.
+
+### Changed
+- Baselines written before 1.3.0 keep working: files without a number are not compared until the next `--update` fills it in. FA06 (file length) lists files without a number.
+
 ## [1.2.1] - 2026-12-03
 
 ### Fixed

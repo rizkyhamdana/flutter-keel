@@ -13,6 +13,7 @@ Check the architecture ratchet and explain it. This command reads and reports; i
 3. Run `scripts/arch-check.sh` and show its output.
 4. Explain each line that is not `ok`:
    - `UP`: open each `new:` file, say which line breaks the rule and why, and give the fix from `references/refactor.md`. Suggest `/keel-fix <rule> <file>`.
-   - `down`: say which files were fixed and that `scripts/arch-check.sh --update` locks in the lower count. Run it only if the user agrees.
+   - `DEEPER`: a file that already broke the rule now has more lines that break it. Open each `deeper:` file, show the new lines, and give the fix as for `UP`. If the diff only reformatted the file, say so: the user can raise that file's number in `.arch-baseline` by hand.
+   - `down` or `fewer:`: say which files were fixed and that `scripts/arch-check.sh --update` locks in the lower numbers. Run it only if the user agrees.
    - `warning`: name the files that newly break a rule while others were fixed or renamed.
 5. End with one line: passed or failed, and the single most useful next step.
