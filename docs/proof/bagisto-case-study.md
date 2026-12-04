@@ -157,5 +157,7 @@ Then `/keel-audit` in your agent.
 ## Limits
 
 - The counts come from patterns, and the audit checked samples by hand, not every line. A few hits may be borderline. `ARCHITECTURE.md` lists the cases the audit decided were allowed.
+- Line counts measure how deep a pattern goes, not how many separate problems there are. One problem can count as two lines, for example an import of `graphql_client.dart` and the repository call that uses it. The file counts are the better measure of how widespread a problem is.
+- One finding is open to debate. `checkout_access_guard.dart` is a helper, not a widget, and it calls the cart bloc's repository directly. It is counted because it reaches past the bloc, but the team may have a reason for it.
 - FA07 (API models used directly in widgets, about 62 files) is listed as known debt but not counted, because the team has not decided whether it wants domain models.
 - The comparison test is one example with one model, not a measurement.
