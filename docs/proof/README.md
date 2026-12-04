@@ -27,7 +27,7 @@ Files each audit wrote, as the skill left them:
 
 - [audits/compass](audits/compass)
 - [audits/localsend](audits/localsend)
-- [audits/bagisto](audits/bagisto)
+- [audits/bagisto](audits/bagisto), with a longer write-up in [bagisto-case-study.md](bagisto-case-study.md)
 - [audits/ente-photos](audits/ente-photos)
 
 `arch-baseline.txt` is the audit's `.arch-baseline`, renamed so it shows in the file list.
